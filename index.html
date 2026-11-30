@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="metis-project-id" content="2026_gobernanza_atta_col" />
+  <title>Atta laevigata Bioeconomic Governance — Interactive RK4 Simulator (Ecologies, MDPI)</title>
+  <style>
+    :root { --bg:#f4f7f6; --card:#ffffff; --navy:#0f2648; --teal:#008080; --crimson:#b92323; --gold:#ba7c0e; --border:#dce4e2; }
+    * { box-sizing:border-box; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,sans-serif; }
+    body { margin:0; background:var(--bg); color:#1b2430; }
+    header { background:var(--navy); color:#fff; padding:18px 26px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; }
+    header h1 { margin:0; font-size:1.12rem; }
+    header p { margin:4px 0 0; font-size:0.82rem; color:#cbd8ea; }
+    .grid { max-width:1280px; margin:20px auto; padding:0 18px 36px; display:grid; grid-template-columns:335px 1fr; gap:18px; }
+    @media (max-width:920px) { .grid { grid-template-columns:1fr; } }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:16px; }
+    .presets { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:14px; }
+    button { cursor:pointer; border:1px solid var(--border); background:#f8fafc; color:var(--navy); padding:8px; border-radius:8px; font-weight:700; font-size:0.78rem; }
+    button.primary { background:var(--teal); color:#fff; border-color:var(--teal); grid-column:span 2; }
+    .sl { margin-bottom:12px; font-size:0.8rem; }
+    .sl div { display:flex; justify-content:space-between; font-weight:600; color:#334155; margin-bottom:3px; }
+    input[type=range] { width:100%; accent-color:var(--teal); }
+    .kpis { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin-bottom:14px; }
+    @media (max-width:800px) { .kpis { grid-template-columns:repeat(2,1fr); } }
+    .kpi { background:var(--card); border:1px solid var(--border); border-radius:10px; padding:12px; }
+    .kpi .t { font-size:0.68rem; text-transform:uppercase; color:#64748b; font-weight:700; }
+    .kpi .v { font-size:1.22rem; font-weight:800; color:var(--navy); margin-top:4px; }
+    .charts { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+    @media (max-width:820px) { .charts { grid-template-columns:1fr; } }
+    svg.chart { width:100%; height:235px; display:block; background:#fff; border:1px solid #eef2f7; border-radius:8px; }
+    .legend { display:flex; gap:14px; flex-wrap:wrap; font-size:0.74rem; margin-bottom:6px; color:#334155; font-weight:600; }
+    .dot { display:inline-block; width:10px; height:10px; border-radius:2px; margin-right:5px; vertical-align:middle; }
+  </style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>Bioeconomic Governance of Wild Edible Leaf-Cutting Ants (<em>Atta laevigata</em>) — RK4 Flight Simulator</h1>
+    <p>Jorge Andrick Parra Valencia &amp; Yudy Mariana Alfaro Wisaquillo (Universidad Autónoma de Bucaramanga (UNAB) &middot; japarra@unab.edu.co) &middot; Empirical Calibration: MAPE=5.0%, Theil U=0.0287</p>
+  </div>
+  <div style="background:rgba(255,255,255,0.14);padding:6px 13px;border-radius:999px;font-size:0.76rem;font-weight:600;">Ecologies &middot; Open Science</div>
+</header>
+<div class="grid">
+  <aside class="card">
+    <h3 style="margin-top:0;color:var(--navy);">1. Governance Regimes (Ostrom)</h3>
+    <div class="presets">
+      <button onclick="setPreset(0,0,0,0.65)">BAU (Open Access)</button>
+      <button onclick="setPreset(1,0,0,0.65)">Solo Co-Management</button>
+      <button onclick="setPreset(0,1,0,0.65)">Solo Sanctuaries</button>
+      <button onclick="setPreset(1,1,1,0.65)">Ostrom Complete</button>
+      <button class="primary" onclick="downloadCSV()">Download 30-Year RK4 CSV</button>
+    </div>
+    <h3 style="color:var(--navy);">2. Bioeconomic &amp; Policy Levers</h3>
+    <div class="sl"><div><span>Co-Management Access Control</span><span id="v_com">1.00</span></div><input id="s_com" type="range" min="0" max="1" step="0.05" value="1.00" oninput="runSim()"></div>
+    <div class="sl"><div><span>Nest Sanctuaries (Refugia)</span><span id="v_san">1.00</span></div><input id="s_san" type="range" min="0" max="1" step="0.05" value="1.00" oninput="runSim()"></div>
+    <div class="sl"><div><span>Biocultural Origin Seal</span><span id="v_sel">1.00</span></div><input id="s_sel" type="range" min="0" max="1" step="0.05" value="1.00" oninput="runSim()"></div>
+    <div class="sl"><div><span>Gourmet Demand Shock (+%)</span><span id="v_shk">65%</span></div><input id="s_shk" type="range" min="0" max="1.2" step="0.05" value="0.65" oninput="runSim()"></div>
+    <div class="sl"><div><span>Pesticide Mortality Rate (yr<sup>-1</sup>)</span><span id="v_pes">0.035</span></div><input id="s_pes" type="range" min="0.01" max="0.08" step="0.005" value="0.035" oninput="runSim()"></div>
+  </aside>
+  <main>
+    <div class="kpis">
+      <div class="kpi"><div class="t">Colony Biomass R(30)</div><div class="v" id="k_r">0 kg</div></div>
+      <div class="kpi"><div class="t">Cooperators Share C(30)</div><div class="v" id="k_c">0%</div></div>
+      <div class="kpi"><div class="t">Biocultural TEK K_bio(30)</div><div class="v" id="k_tek">0.00</div></div>
+      <div class="kpi"><div class="t">Gourmet Price P(30)</div><div class="v" id="k_p">$0/kg</div></div>
+    </div>
+    <div class="charts">
+      <div class="card">
+        <h4 style="margin:0 0 6px;">(a) Colony Biomass R(t) vs. Allee Threshold (2,000 kg)</h4>
+        <div class="legend">
+          <span><i class="dot" style="background:#008080;"></i>Colony Biomass R(t) [kg]</span>
+          <span><i class="dot" style="background:#b92323;"></i>Allee Threshold (2,000 kg)</span>
+        </div>
+        <svg id="g_bio" class="chart" viewBox="0 0 540 235"></svg>
+      </div>
+      <div class="card">
+        <h4 style="margin:0 0 6px;">(b) Harvester Cooperation C(t) &amp; Biocultural TEK K_bio(t)</h4>
+        <div class="legend">
+          <span><i class="dot" style="background:#0f2648;"></i>Cooperators C(t) [0–1]</span>
+          <span><i class="dot" style="background:#ba7c0e;"></i>Biocultural TEK K_bio(t) [0–1]</span>
+        </div>
+        <svg id="g_soc" class="chart" viewBox="0 0 540 235"></svg>
+      </div>
+    </div>
+  </main>
+</div>
+<script>
+const H = 30, DT = 0.0625, K = 100000.0, R_ALLEE = 2000.0, R_GROW = 0.6291;
+let lastRows = [];
+function deriv(t, st, p) {
+  const R = Math.max(0, Math.min(K, st[0])), C = Math.max(0, Math.min(1, st[1]));
+  const Kbio = Math.max(0, Math.min(1, st[2])), E = Math.max(0, Math.min(450, st[3]));
+  const P = Math.max(15, Math.min(180, st[4])), Pp = Math.max(0, Math.min(1, st[5]));
+  const rampa = t >= 3 ? 1.0 : Math.max(0, t / 3.0);
+  const pc = p.com * rampa, ps = p.san * rampa, pl = p.sel * rampa;
+  const dem = 1.0 + (t >= 5 ? p.shk : 0.0);
+  let f_reg = R_GROW * R * Math.max(0, 1 - R / K) * (R / (R + R_ALLEE));
+  if (R < R_ALLEE) f_reg *= (R / R_ALLEE);
+  const cpue_c = 105 * Math.pow(R / K, 0.55), cpue_d = 175 * Math.pow(R / K, 0.45);
+  const h_tot = Math.min(0.85 * R, E * (C * cpue_c + (1 - C) * cpue_d) * (1 - 0.32 * ps));
+  const f_dest = (1 - C) * (0.48 - 0.28 * Kbio) * (1 - 0.55 * pc);
+  const m_dest = Math.max(0, f_dest * h_tot * 1.15);
+  const dR = f_reg - h_tot - m_dest - p.pes * (1 - 0.45 * pc) * R;
+  const pi_c = P * (1 + 0.42 * pl) * cpue_c - 1800;
+  const pi_d = P * cpue_d - 1650 - (0.35 + 0.55 * pc) * C * 2200 - (180 + 750 * pc) * Pp;
+  const diff = Math.max(-1.5, Math.min(1.5, (pi_c - pi_d) / Math.max(1000, Math.abs(pi_c) + Math.abs(pi_d))));
+  const dC = 0.55 * C * (1 - C) * diff;
+  const f_tr = 0.2667 * Kbio * (1 - Kbio) * (C / 0.52) * (1 + 0.45 * pl);
+  const pres = 0.40 * Math.max(0, (P - 42) / 42);
+  const dK = f_tr - 0.04 * (1 + 2.4 * (1 - C) + 1.8 * pres) * (1 - 0.45 * pl) * Kbio;
+  const m_rel = (C * pi_c + (1 - C) * pi_d) / 2500;
+  const dE = (E / 1.5) * Math.max(0, m_rel) * Math.max(0, 1 - E / 450) * (1 - 0.62 * pc) * Math.max(0.35, 1 - 0.45 * Pp)
+           - (E / 1.5) * (0.14 + 0.22 * pc + Math.max(0, -m_rel) * 0.45);
+  const p_star = Math.min(170, 42 * dem * Math.pow(Math.max(0.18, h_tot / 14500), -0.42));
+  const dP = (p_star - P) / 0.75;
+  const dPp = (Math.max(0, Math.min(1, 1 - R / (0.65 * K))) - Pp) / (4.5 * (1 - pc) + 0.8 * pc);
+  return [dR, dC, dK, dE, dP, dPp];
+}
+function sim(p) {
+  let y = [65000, 0.52, 0.78, 120, 42, 0.20];
+  const steps = Math.round(H / DT), stride = Math.round(1 / DT), out = [];
+  for (let s = 0; s <= steps; s++) {
+    const t = s * DT;
+    if (s % stride === 0) out.push({ t: Math.round(t), R: y[0], C: y[1], K: y[2], E: y[3], P: y[4] });
+    if (s === steps) break;
+    const k1 = deriv(t, y, p);
+    const k2 = deriv(t + 0.5*DT, y.map((v,i)=>v+0.5*DT*k1[i]), p);
+    const k3 = deriv(t + 0.5*DT, y.map((v,i)=>v+0.5*DT*k2[i]), p);
+    const k4 = deriv(t + DT,     y.map((v,i)=>v+DT*k3[i]), p);
+    y = y.map((v,i)=>v + (DT/6)*(k1[i]+2*k2[i]+2*k3[i]+k4[i]));
+    y[0]=Math.max(0,Math.min(K,y[0])); y[1]=Math.max(0,Math.min(1,y[1])); y[2]=Math.max(0,Math.min(1,y[2]));
+    y[3]=Math.max(0,Math.min(450,y[3])); y[4]=Math.max(15,Math.min(180,y[4])); y[5]=Math.max(0,Math.min(1,y[5]));
+  }
+  return out;
+}
+function drawSVG(id, rows, series, maxY, alleeRef) {
+  const svg = document.getElementById(id), ns = "http://www.w3.org/2000/svg";
+  while (svg.firstChild) svg.removeChild(svg.firstChild);
+  const W=540, Ht=235, L=52, R=14, T=12, B=26;
+  const xp = t => L + (t/H)*(W-L-R), yp = v => Ht - B - (v/maxY)*(Ht-T-B);
+  for (let i=0;i<=4;i++) {
+    const val = (maxY/4)*i, yy = yp(val);
+    const ln = document.createElementNS(ns,"line");
+    ln.setAttribute("x1",L); ln.setAttribute("y1",yy); ln.setAttribute("x2",W-R); ln.setAttribute("y2",yy);
+    ln.setAttribute("stroke","#e5ecf4"); svg.appendChild(ln);
+    const tx = document.createElementNS(ns,"text");
+    tx.setAttribute("x","4"); tx.setAttribute("y",yy+4); tx.setAttribute("fill","#64748b"); tx.setAttribute("font-size","10");
+    tx.textContent = maxY > 10 ? (val/1000).toFixed(0)+"k" : val.toFixed(2); svg.appendChild(tx);
+  }
+  if (alleeRef) {
+    const al = document.createElementNS(ns,"line");
+    al.setAttribute("x1",L); al.setAttribute("y1",yp(R_ALLEE)); al.setAttribute("x2",W-R); al.setAttribute("y2",yp(R_ALLEE));
+    al.setAttribute("stroke","#b92323"); al.setAttribute("stroke-dasharray","5,4"); al.setAttribute("stroke-width","1.6");
+    svg.appendChild(al);
+  }
+  series.forEach(([k,col,dash])=>{
+    const d = rows.map((r,i)=>(i===0?"M ":"L ")+xp(r.t).toFixed(1)+" "+yp(r[k]).toFixed(1)).join(" ");
+    const path = document.createElementNS(ns,"path");
+    path.setAttribute("d",d); path.setAttribute("fill","none"); path.setAttribute("stroke",col); path.setAttribute("stroke-width","2.6");
+    if (dash) path.setAttribute("stroke-dasharray","6,4");
+    svg.appendChild(path);
+  });
+}
+function setPreset(c, s, l, shk) {
+  document.getElementById("s_com").value = c;
+  document.getElementById("s_san").value = s;
+  document.getElementById("s_sel").value = l;
+  document.getElementById("s_shk").value = shk;
+  runSim();
+}
+function runSim() {
+  const p = {
+    com: +document.getElementById("s_com").value,
+    san: +document.getElementById("s_san").value,
+    sel: +document.getElementById("s_sel").value,
+    shk: +document.getElementById("s_shk").value,
+    pes: +document.getElementById("s_pes").value
+  };
+  document.getElementById("v_com").textContent = p.com.toFixed(2);
+  document.getElementById("v_san").textContent = p.san.toFixed(2);
+  document.getElementById("v_sel").textContent = p.sel.toFixed(2);
+  document.getElementById("v_shk").textContent = Math.round(p.shk * 100) + "%";
+  document.getElementById("v_pes").textContent = p.pes.toFixed(3);
+  lastRows = sim(p);
+  const f = lastRows[lastRows.length - 1];
+  document.getElementById("k_r").textContent = Math.round(f.R).toLocaleString() + " kg";
+  document.getElementById("k_c").textContent = (f.C * 100).toFixed(1) + "%";
+  document.getElementById("k_tek").textContent = f.K.toFixed(3);
+  document.getElementById("k_p").textContent = "$" + f.P.toFixed(1) + "/kg";
+  drawSVG("g_bio", lastRows, [["R","#008080",false]], 100000, true);
+  drawSVG("g_soc", lastRows, [["C","#0f2648",false],["K","#ba7c0e",true]], 1.0, false);
+}
+function downloadCSV() {
+  const hdr = "Year,Colony_Biomass_kg,Cooperators_C,Biocultural_TEK_Kbio,Effort_E,Price_USD_kg\n";
+  const body = lastRows.map(r=>[r.t,r.R.toFixed(1),r.C.toFixed(3),r.K.toFixed(3),r.E.toFixed(1),r.P.toFixed(2)].join(",")).join("\n");
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([hdr+body], {type:"text/csv"}));
+  a.download = "sim_atta_laevigata_ecologies.csv";
+  a.click();
+}
+runSim();
+</script>
+</body>
+</html>
